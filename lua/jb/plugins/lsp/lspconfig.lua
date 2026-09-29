@@ -7,12 +7,6 @@ return {
     { "folke/neodev.nvim", opts = {} },
   },
   config = function()
-    -- import lspconfig plugin
-    local lspconfig = require("lspconfig")
-
-    -- import mason_lspconfig plugin
-    local mason_lspconfig = require("mason-lspconfig")
-
     -- import cmp-nvim-lsp plugin
     local cmp_nvim_lsp = require("cmp_nvim_lsp")
 
@@ -73,80 +67,52 @@ return {
     -- Change the Diagnostic symbols in the sign column (gutter)
     -- (not in youtube nvim video)
     local signs = { Error = " ", Warn = " ", Hint = "󰠠 ", Info = " " }
-    for type, icon in pairs(signs) do
-      local hl = "DiagnosticSign" .. type
-      vim.fn.sign_define(hl, { text = icon, texthl = hl, numhl = "" })
-    end
+    vim.diagnostic.config({
+      signs = {
+        text = {
+          [vim.diagnostic.severity.ERROR] = signs.Error,
+          [vim.diagnostic.severity.WARN] = signs.Warn,
+          [vim.diagnostic.severity.HINT] = signs.Hint,
+          [vim.diagnostic.severity.INFO] = signs.Info,
+        },
+      },
+    })
 
-    local handlers = {
-      -- default handler for installed servers
-      function(server_name)
-        lspconfig[server_name].setup({
-          capabilities = capabilities,
-        })
-      end,
-      ["graphql"] = function()
-        -- configure graphql language server
-        lspconfig["graphql"].setup({
-          capabilities = capabilities,
-          filetypes = { "graphql", "gql", "svelte", "typescriptreact", "javascriptreact" },
-        })
-      end,
-      ["emmet_ls"] = function()
-        -- configure emmet language server
-        lspconfig["emmet_ls"].setup({
-          capabilities = capabilities,
-          filetypes = { "html", "typescriptreact", "javascriptreact", "css", "sass", "scss", "less", "svelte" },
-        })
-      end,
-      ["lua_ls"] = function()
-        -- configure lua server (with special settings)
-        lspconfig["lua_ls"].setup({
-          capabilities = capabilities,
-          settings = {
-            Lua = {
-              -- make the language server recognize "vim" global
-              diagnostics = {
-                globals = { "vim" },
-              },
-              completion = {
-                callSnippet = "Replace",
-              },
-            },
+    -- mason-lspconfig v2 enables every installed server; this only configures them
+    vim.lsp.config("*", { capabilities = capabilities })
+
+    vim.lsp.config("graphql", {
+      filetypes = { "graphql", "gql", "svelte", "typescriptreact", "javascriptreact" },
+    })
+
+    vim.lsp.config("emmet_ls", {
+      filetypes = { "html", "typescriptreact", "javascriptreact", "css", "sass", "scss", "less", "svelte" },
+    })
+
+    vim.lsp.config("lua_ls", {
+      settings = {
+        Lua = {
+          -- make the language server recognize "vim" global
+          diagnostics = {
+            globals = { "vim" },
           },
-        })
-      end,
-      ["pyright"] = function()
-        lspconfig.pyright.setup({
-          capabilities = capabilities,
-          on_attach = function()
-            print("attached pyright")
-          end,
-        })
-      end,
-      ["gopls"] = function()
-        lspconfig.gopls.setup({
-          capabilities = capabilities,
-          on_attach = function()
-            print("attached gopls")
-          end,
-        })
-      end,
-      ["eslint"] = function()
-        lspconfig.eslint.setup({
-          capabilities = capabilities,
-          cmd = { "eslint_d", "--stdio" },
-          filetypes = { "javascript", "javascriptreact", "typescript", "typescriptreact", "vue", "svelte" },
-          settings = {
-            -- Custom settings for eslint can go here
+          completion = {
+            callSnippet = "Replace",
           },
-          on_attach = function(client)
-            client.resolved_capabilities.document_formatting = true
-            client.resolved_capabilities.document_range_formatting = true
-          end,
-        })
+        },
+      },
+    })
+
+    vim.lsp.config("pyright", {
+      on_attach = function()
+        print("attached pyright")
       end,
-    }
-    mason_lspconfig.setup_handlers(handlers)
+    })
+
+    vim.lsp.config("gopls", {
+      on_attach = function()
+        print("attached gopls")
+      end,
+    })
   end,
 }
